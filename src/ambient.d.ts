@@ -62,6 +62,16 @@ declare module "ghl-mcp-upstream/dist/clients/ghl-api-client.js" {
     getConfig(): GHLConfig;
     /** v1.1.3 — bypasses broken contact-tools.searchContacts wrapper. */
     searchContacts(params: SearchContactsParams): Promise<ClientResponse>;
+    /**
+     * v1.1.5 — social reads called on the client, not SocialMediaTools: the
+     * tool class reads `data.accounts` / `data.posts` / `data.post`, but the
+     * API nests each under `results`. `data` is the raw response body.
+     */
+    getSocialAccounts(): Promise<{ success: boolean; data: unknown }>;
+    searchSocialPosts(
+      body: Record<string, unknown>,
+    ): Promise<{ success: boolean; data: unknown }>;
+    getSocialPost(postId: string): Promise<{ success: boolean; data: unknown }>;
   }
 }
 
