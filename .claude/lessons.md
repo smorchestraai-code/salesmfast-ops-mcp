@@ -91,6 +91,14 @@ Global lessons live in `~/.claude/lessons.md` and apply across all SMOrchestra p
 - **Check:** `npm test` (test/social-results.test.ts feeds the real envelope and the unknown-shape case); a connector read of `get-accounts` on EO lists 9 and on SMO lists 5, the same counts as `GET /social-media-posting/<location>/accounts`.
 - **Last triggered:** 2026-11-29
 
+### L-SMO-011 (META): A write wrapper that throws after the API succeeded, and a default that hides a state, both read as "nothing there"
+- **Captured:** 2026-11-29 (v1.1.6)
+- **Trigger:** on SalesMfast Demo (`K8kgw9CrDLnSxNqx0oDN`), `ghl-blog-updater create-post` answered "Cannot read properties of undefined (reading '_id')" while the API had created the DRAFT post: upstream `BlogTools.createBlogPost` reads `result.data.data._id`. Then `ghl-blog-reader get-posts` listed 1 of 3 posts because the router forced `status: PUBLISHED`, believing the API returns 0 without a status; read live, the API lists every status (and on SMO's blog `smo`, 50 DRAFT and 0 PUBLISHED, the default showed nothing at all). Together: the draft looks unwritten and unlisted, and the caller writes it again. Issues #26, #27; caught downstream by the SINE slice 0 probes (smo-socialmedia-os L-050).
+- **Why it slipped each gate:** probe: the blog live read was `get-sites`, which never touches posts or a write; `probe-write` has no blog case; unit tests: none for blog; implementation: the PUBLISHED default was written from one observation, recorded as a fact in the manifest and CLAUDE.md, and never re-read; error mapping: the factory maps every throw to a 500, so "the read of the answer failed" looks the same as "the write failed".
+- **Rule:** (1) a facade write normalises the vendor's answer itself and, when it cannot find the created object, says the object may exist and names the key to read it back by; never a bare error after a 2xx; (2) a default that filters a list is written only with the dated live read that proves the unfiltered call fails, and the manifest description names that date; (3) every write category has one live create-and-read-back in the probe or a dated manual run in this log.
+- **Check:** `npm test` (test/blog-results.test.ts: four answer shapes, the no-id case, get-posts with and without status); `npm run probe` blog row "get-posts with no status lists a DRAFT post on blog smo".
+- **Last triggered:** 2026-11-29
+
 ---
 
 ## Pruned

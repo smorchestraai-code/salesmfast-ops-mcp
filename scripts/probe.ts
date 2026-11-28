@@ -240,11 +240,16 @@ const CATEGORY_PROBES: readonly CategoryProbe[] = [
     expectedRouters: ["ghl-blog-reader", "ghl-blog-updater"],
     liveRead: {
       router: "ghl-blog-reader",
-      operation: "get-sites",
-      // Dev location has 2 blog sites: "smo" (bzdoFos3mryVv2UCFddr) and "test".
-      expectFragment: "bzdoFos3mryVv2UCFddr",
+      operation: "get-posts",
+      // v1.1.6 (#27): no status must list every status. Dev location's blog
+      // "smo" (bzdoFos3mryVv2UCFddr) held 50+ DRAFT posts and 0 PUBLISHED on
+      // 2026-11-29, so the 1.1.5 PUBLISHED default returned 0 here. Asserting
+      // a DRAFT row proves the default is gone (L-SMO-010 rule 2: a count
+      // above zero on a location known to have data, never a key name).
+      params: { blogId: "bzdoFos3mryVv2UCFddr", limit: 5, offset: 0 },
+      expectFragment: '"status":"DRAFT"',
       label:
-        "ghl-blog-reader get-sites returned site bzdoFos3mryVv2UCFddr (smo)",
+        "ghl-blog-reader get-posts with no status lists a DRAFT post on blog smo",
     },
   },
   {
