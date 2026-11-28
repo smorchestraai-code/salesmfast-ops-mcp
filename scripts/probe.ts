@@ -43,9 +43,10 @@ const EXPECTED_WORKFLOW_ID = "8c0aed9f-db60-437f-9127-2a67d7b8620b"; // workflow
 // Slice 7 (GTM) live-data fixtures — preflight-verified 2026-04-26
 const EXPECTED_EMAIL_TEMPLATE_NAME = "weekly email test"; //  email get-templates (template name in builders[])
 const EXPECTED_SURVEY_ID = "7stMLpd9UTdEviokFW7y"; //         survey list ("score card")
-// social: no specific id fixture — accounts list can be empty for new locations.
-//   Assertion checks for the "accounts" envelope key.
-const EXPECTED_SOCIAL_ENVELOPE_KEY = '"accounts"';
+// social: the probe location has connected accounts (5 on 2026-11-29), and
+//   each account carries its locationId. Matching the key "accounts" alone
+//   passed on an empty list and hid the `results` nesting bug (L-SMO-010).
+const EXPECTED_SOCIAL_ACCOUNT_FRAGMENT = '"locationId":"UNw9DraGO3eyEa5l4lkJ"';
 // invoice: no specific id fixture for the dev location — assertion checks the
 //   "invoices" envelope key (or "data" for some upstream shapes).
 const EXPECTED_INVOICE_ENVELOPE_KEY = "invoices";
@@ -155,8 +156,8 @@ const CATEGORY_PROBES: readonly CategoryProbe[] = [
     liveRead: {
       router: "ghl-social-reader",
       operation: "get-accounts",
-      expectFragment: EXPECTED_SOCIAL_ENVELOPE_KEY,
-      label: `ghl-social-reader get-accounts returns "accounts" envelope`,
+      expectFragment: EXPECTED_SOCIAL_ACCOUNT_FRAGMENT,
+      label: `ghl-social-reader get-accounts lists at least one account (results.accounts)`,
     },
   },
   {

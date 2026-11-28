@@ -5,5 +5,5 @@
     "rootDir": ".",
     "outDir": "dist-scripts-typecheck-only"
   },
-  "include": ["src/**/*.ts", "src/**/*.d.ts", "scripts/**/*.ts"]
+  "include": ["src/**/*.ts", "src/**/*.d.ts", "scripts/**/*.ts", "test/**/*.ts"]
 }

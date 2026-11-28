@@ -53,6 +53,9 @@ jobs:
       - name: Lint (tsc, scripts + src)
         run: npx tsc -p tsconfig.scripts.json
 
+      - name: Unit tests (no network, no upstream)
+        run: npm test
+
       - name: Shell syntax check (install.sh)
         run: bash -n install.sh
 

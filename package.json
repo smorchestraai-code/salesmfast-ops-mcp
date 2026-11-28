@@ -1,6 +1,6 @@
 {
   "name": "salesmfast-ops-mcp",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "description": "Facade-router MCP server: GoHighLevel 280-tool upstream surface exposed as 36 category-level routers across 19 categories.",
   "type": "module",
   "main": "dist/server.js",
@@ -15,6 +15,7 @@
     "build": "tsc",
     "build:watch": "tsc --watch",
     "start": "node dist/server.js",
+    "test": "tsx --test test/*.test.ts",
     "probe": "tsx scripts/probe.ts",
     "probe:write": "tsx scripts/probe-write.ts",
     "docs:mapping": "tsx scripts/gen-mapping-doc.ts",

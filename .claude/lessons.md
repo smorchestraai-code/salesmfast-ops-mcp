@@ -83,6 +83,14 @@ Global lessons live in `~/.claude/lessons.md` and apply across all SMOrchestra p
 - **Enforcement:** `.smorch/project.json` updated; STATUS.md ship-gate row reflects the new bar; commit messages include the composite score.
 - **Last triggered:** 2026-04-26
 
+### L-SMO-010 (META) — A wrapped read that defaults to `[]` turns an envelope change into "0 found"
+- **Captured:** 2026-11-29 (v1.1.5)
+- **Trigger:** `ghl-social-reader get-accounts` returned 0 accounts on every location from at least 5 Nov 2026. The social-media-posting API answers `{success, statusCode, message, results: {accounts, groups, total}, traceId}`; upstream `SocialMediaTools.getSocialAccounts` reads `response.data?.accounts || []` (one level too shallow), and `search_social_posts` / `get_social_post` miss `results` the same way. The same static key, called directly, listed 9 accounts on EO (`7IYdMpQvOejcQmZdDjAQ`) and 5 on SMO (`UNw9DraGO3eyEa5l4lkJ`). Downstream, the Social Media OS recorded the 0 as a missing token scope for three weeks and planned a marketplace-app token it did not need.
+- **Why it slipped each gate:** probe: the social assertion checked for the substring `"accounts"`, which `{"accounts":[]}` satisfies, so an empty list passed as "live round-trip ok"; audit-manifest: compares param names, never response shapes; implementation: the facade passed the tool class result through verbatim, trusting `|| []`; error handling: nothing distinguishes "the API said none" from "we read the wrong key".
+- **Rule:** (1) a facade read that returns a list parses the vendor body itself and asserts the list key exists (`results.X` first, then top-level `X`); a missing key throws with the top-level key names, never returns `[]`; (2) a live probe assertion on a list checks a count above zero against a location known to have data, never a key name; (3) when an upstream wrapper defaults to `[]` / `0`, bypass it on the client method and normalise in the facade (`src/routers/social-results.ts` is the pattern), never hand-edit the upstream clone.
+- **Check:** `npm test` (test/social-results.test.ts feeds the real envelope and the unknown-shape case); a connector read of `get-accounts` on EO lists 9 and on SMO lists 5, the same counts as `GET /social-media-posting/<location>/accounts`.
+- **Last triggered:** 2026-11-29
+
 ---
 
 ## Pruned

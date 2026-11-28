@@ -10,6 +10,7 @@
 
 import { operations } from "../operations.js";
 import { createCategoryRouter } from "./factory.js";
+import { directSocialRead } from "./social-results.js";
 import type { Upstream } from "../upstream.js";
 import type { RouterDef } from "./types.js";
 
@@ -22,7 +23,8 @@ const SOCIAL_READER_DESCRIPTION =
   "UPSTREAM STUBS (v1.1.4, verified against ghl-api-client.ts): `get-tags`, `get-tags-by-ids`, `get-categories`, " +
   "`get-category`, `get-google-locations`, `get-facebook-pages`, `get-instagram-accounts`, `get-linkedin-accounts`, " +
   "`get-twitter-profile`, `get-tiktok-profile` reach client methods that throw 'Method not yet implemented'. " +
-  "Only `get-accounts`, `get-post`, `search-posts` hit the live API. A caller must treat a stub result as " +
+  "Only `get-accounts`, `get-post`, `search-posts` hit the live API (v1.1.5: read from GHL's `results` envelope; " +
+  "an unexpected shape errors, it never reads as 0). A caller must treat a stub result as " +
   "UNAVAILABLE(stub), never as 'no accounts connected'. " +
   'If the desired operation is unclear, call `ghl-toolkit-help { operation: "describe-operation", ' +
   'params: { router: "ghl-social-reader", operation: "<name>" } }` for the full schema.';
@@ -60,6 +62,10 @@ export function createSocialReader(
           platform,
         });
       }
+      // v1.1.5 — accounts and posts reads bypass the tool class, which
+      // reads one level above GHL's `results` envelope. See social-results.ts.
+      const direct = directSocialRead(upstream, op);
+      if (direct) return direct(params);
       return upstream.socialMediaTools.executeTool(op, params);
     },
   });
