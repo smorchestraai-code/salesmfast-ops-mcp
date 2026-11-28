@@ -100,6 +100,7 @@ Add entries here as you make irreversible choices. Format: `date — decision �
   - _**Forms `list-submissions` page/limit defaults** — GHL's `/forms/submissions` endpoint server-validates `limit` and rejects requests where it's missing OR > 100 (with two errors at once). Forms router defaults `page: 1, limit: 20` in the dispatcher to match the documented operator UX (call with just `formId`, get a sensible page back)._
   - _**npm scripts**: `npm run audit:manifest` (drift detector, exit 0 = clean), `npm run sync:required` (idempotent auto-patcher, run after every upstream version bump). Both type-checked under `tsconfig.scripts.json`._
   - _Probe + 6-test bug-fix smoke green; live-validated against location `UNw9DraGO3eyEa5l4lkJ`._
+- _2026-11-29 — v1.1.5 social `results` envelope — `ghl-social-reader` `get-accounts`, `search-posts`, `get-post` now call `upstream.client.getSocialAccounts / searchSocialPosts / getSocialPost` directly and normalise in `src/routers/social-results.ts`. The API nests every social read under `results` (`{success, statusCode, message, results, traceId}`); upstream `SocialMediaTools` read one level too shallow, so `get-accounts` returned 0 on every location (live: EO 9, SMO 5 after the fix). An unknown shape now throws with the top-level key names instead of reading as 0. Upstream clone untouched. First unit test suite: `npm test` (node:test via tsx, no network, runs in CI). Probe social assertion strengthened from envelope key to "at least one account". L-SMO-010._
 
 ## Status (current — 2026-04-28)
 
