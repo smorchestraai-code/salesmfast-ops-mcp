@@ -7,6 +7,7 @@
 
 import { operations } from "../operations.js";
 import { createCategoryRouter } from "./factory.js";
+import { directBlogWrite } from "./blog-results.js";
 import type { Upstream } from "../upstream.js";
 import type { RouterDef } from "./types.js";
 
@@ -34,19 +35,18 @@ export function createBlogReader(
     category: "blog",
     ops: operations.blog.reader,
     deniedOps,
-    // ajv `useDefaults` is ignored inside `oneOf` branches, so the
-    // manifest-level `default: "PUBLISHED"` on `get-posts.status` does NOT
-    // auto-inject. Apply it here instead. GHL silently returns zero results
-    // when no status filter is passed; PUBLISHED matches operator intent
-    // ("show me my live posts") — callers can override.
+    // v1.1.6 (#27): no status means every status. Until 1.1.5 this hook set
+    // `status: "PUBLISHED"` on the belief that GHL returns 0 posts without a
+    // filter. Read live on 2026-11-29 with no status: SalesMfast Demo listed
+    // all 3 posts (1 PUBLISHED, 2 DRAFT), SMO's blog a full page of 50 (all DRAFT; PUBLISHED alone gave 0). The
+    // default hid every draft, so a caller checking for its own draft read
+    // "none". An empty or null status is dropped so it never reaches GHL.
     preValidate: (operation, params) => {
       if (
         operation === "get-posts" &&
-        (params["status"] === undefined ||
-          params["status"] === null ||
-          params["status"] === "")
+        (params["status"] === null || params["status"] === "")
       ) {
-        params["status"] = "PUBLISHED";
+        delete params["status"];
       }
     },
     dispatch: (op, params) => upstream.blogTools.executeTool(op, params),
@@ -63,6 +63,12 @@ export function createBlogUpdater(
     category: "blog",
     ops: operations.blog.updater,
     deniedOps,
-    dispatch: (op, params) => upstream.blogTools.executeTool(op, params),
+    // v1.1.6 (#26): create-post bypasses BlogTools, which throws after a
+    // successful write (it reads `data.data._id`). See blog-results.ts.
+    dispatch: (op, params) => {
+      const direct = directBlogWrite(upstream, op);
+      if (direct) return direct(params);
+      return upstream.blogTools.executeTool(op, params);
+    },
   });
 }

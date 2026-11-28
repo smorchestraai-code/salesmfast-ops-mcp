@@ -3389,7 +3389,7 @@ export const operations: Manifest = {
       "get-posts": {
         upstream: "get_blog_posts",
         description:
-          'List blog posts in a site. Defaults to PUBLISHED only — pass `status: "DRAFT" | "SCHEDULED" | "ARCHIVED"` to filter to a different state, or call multiple times to aggregate. GHL returns 0 results when status is omitted; the router defaults to PUBLISHED.',
+          'List blog posts in a site. With no `status`, every status is listed (read live 2026-11-29); pass `status: "DRAFT" | "PUBLISHED" | "SCHEDULED" | "ARCHIVED"` to filter to one state.',
         params: [
           {
             name: "blogId",
@@ -3402,9 +3402,8 @@ export const operations: Manifest = {
             name: "status",
             type: "string",
             required: false,
-            default: "PUBLISHED",
             description:
-              'One of "DRAFT", "PUBLISHED", "SCHEDULED", "ARCHIVED". Router defaults to "PUBLISHED" when omitted because GHL returns zero results otherwise.',
+              'One of "DRAFT", "PUBLISHED", "SCHEDULED", "ARCHIVED". Omit it to list every status.',
           },
           {
             name: "limit",
@@ -3455,7 +3454,8 @@ export const operations: Manifest = {
     updater: {
       "create-post": {
         upstream: "create_blog_post",
-        description: "Create a new blog post.",
+        description:
+          "Create a new blog post (DRAFT unless `status` says otherwise). Answers with the post id; if the answer carries no id the error says to read back by slug before any retry, since the post may exist.",
         params: [
           {
             name: "title",

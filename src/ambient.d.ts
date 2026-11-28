@@ -72,6 +72,13 @@ declare module "ghl-mcp-upstream/dist/clients/ghl-api-client.js" {
       body: Record<string, unknown>,
     ): Promise<{ success: boolean; data: unknown }>;
     getSocialPost(postId: string): Promise<{ success: boolean; data: unknown }>;
+    /**
+     * v1.1.6: POST /blogs/posts, called on the client: BlogTools reads
+     * `data.data._id` and throws after a successful write (#26).
+     */
+    createBlogPost(
+      body: Record<string, unknown>,
+    ): Promise<{ success: boolean; data: unknown }>;
   }
 }
 

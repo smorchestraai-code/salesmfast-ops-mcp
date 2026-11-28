@@ -388,7 +388,7 @@ operation as `<router-name>.<operation>` via the `selectSchema` discriminated un
 | Operation | Upstream tool | Description |
 |-----------|---------------|-------------|
 | `get-sites` | `get_blog_sites` | List blog sites (sub-blogs) defined for the location. |
-| `get-posts` | `get_blog_posts` | List blog posts in a site. Defaults to PUBLISHED only — pass `status: "DRAFT" | "SCHEDULED" | "ARCHIVED"` to filter to a different state, or call multiple times to aggregate. GHL returns 0 results when status is omitted; the router defaults to PUBLISHED. |
+| `get-posts` | `get_blog_posts` | List blog posts in a site. With no `status`, every status is listed (read live 2026-11-29); pass `status: "DRAFT" | "PUBLISHED" | "SCHEDULED" | "ARCHIVED"` to filter to one state. |
 | `get-authors` | `get_blog_authors` | List blog authors. |
 | `get-categories` | `get_blog_categories` | List blog categories. |
 | `check-url-slug` | `check_url_slug` | Check whether a URL slug is available for a blog post. |
@@ -397,7 +397,7 @@ operation as `<router-name>.<operation>` via the `selectSchema` discriminated un
 
 | Operation | Upstream tool | Description |
 |-----------|---------------|-------------|
-| `create-post` | `create_blog_post` | Create a new blog post. |
+| `create-post` | `create_blog_post` | Create a new blog post (DRAFT unless `status` says otherwise). Answers with the post id; if the answer carries no id the error says to read back by slug before any retry, since the post may exist. |
 | `update-post` | `update_blog_post` | Update an existing blog post. |
 
 ## media
