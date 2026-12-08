@@ -99,6 +99,14 @@ Global lessons live in `~/.claude/lessons.md` and apply across all SMOrchestra p
 - **Check:** `npm test` (test/blog-results.test.ts: four answer shapes, the no-id case, get-posts with and without status); `npm run probe` blog row "get-posts with no status lists a DRAFT post on blog smo".
 - **Last triggered:** 2026-11-29
 
+### L-SMO-012 (META): A wrapper that copies named fields drops the one you need, and answers success
+- **Captured:** 2026-12-08 (v1.1.7)
+- **Trigger:** reading the code before the first live SocialOS post, then running the 1.1.6 server against a fake API on localhost: `ghl-social-updater create-post` sent no `linkedinPostDetails` and answered success with no post id; `ghl-media-updater upload-file` refused `filePath`, and sent `file` as the path's own text. The id fault is L-SMO-010's, one operation over: 1.1.5 fixed the social reads and left the write.
+- **Why it slipped each gate:** manifest: `additionalProperties: true` lets any field in, so a dropped field looks accepted; audit-manifest: compares names with upstream's schema, never with the bytes sent; probe: no social or media write case; the 1.1.5 fix: scoped to the three reads that were reported, with no sweep of the same class's writes.
+- **Rule:** (1) a fix for a wrong answer shape covers every operation of that API family, reads and writes, or names the ones left; (2) an operation a product depends on is checked by what goes over the wire, against a fake API on localhost, before anyone relies on it; (3) a field found only in a newer API spec is sent with that spec's `Version`, and only on the calls that carry it; (4) an upload takes an absolute path and checks the real file's type before it reads or sends anything.
+- **Check:** `npm test` (test/social-create.test.ts, test/media-upload.test.ts). Known and left: `bulk-delete-posts` reads `deletedCount` one level too high, so it reports 0.
+- **Last triggered:** 2026-12-08
+
 ---
 
 ## Pruned

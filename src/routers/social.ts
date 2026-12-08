@@ -10,6 +10,7 @@
 
 import { operations } from "../operations.js";
 import { createCategoryRouter } from "./factory.js";
+import { createSocialPost } from "./social-create.js";
 import { directSocialRead } from "./social-results.js";
 import type { Upstream } from "../upstream.js";
 import type { RouterDef } from "./types.js";
@@ -81,6 +82,11 @@ export function createSocialUpdater(
     category: "social-media",
     ops: operations["social-media"].updater,
     deniedOps,
-    dispatch: (op, params) => upstream.socialMediaTools.executeTool(op, params),
+    // v1.1.7: create-post bypasses the tool class, which drops
+    // linkedinPostDetails and loses the new post's id. See social-create.ts.
+    dispatch: (op, params) =>
+      op === "create_social_post"
+        ? createSocialPost(upstream, params)
+        : upstream.socialMediaTools.executeTool(op, params),
   });
 }

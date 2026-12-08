@@ -427,7 +427,7 @@ mcp__salesmfast-ops__ghl-conversations-updater({
 | Get LinkedIn accounts | reader | `get-linkedin-accounts` | `accountId` |
 | Get Google Business locations | reader | `get-google-locations` | `accountId` |
 | Get Twitter/TikTok profile | reader | `get-twitter-profile` / `get-tiktok-profile` | `accountId` |
-| Create a post | updater | `create-post` | (content + accounts) |
+| Create a post | updater | `create-post` | `accountIds`, `summary`, `type` |
 | Update / delete post | updater | `update-post` / `delete-post` | `postId` |
 | Bulk-delete posts | updater | `bulk-delete-posts` | (postIds[]) |
 | Disconnect account | updater | `delete-account` | `accountId` |
@@ -445,9 +445,12 @@ mcp__salesmfast-ops__ghl-social-updater({
     operation: "create-post",
     params: {
       accountIds: ["fb-account-id", "li-account-id"],
-      content: "🚀 New webinar: AI for MENA founders",
-      scheduledAt: "2026-05-01T15:00:00Z",
-      mediaUrls: ["https://..."]
+      summary: "🚀 New webinar: AI for MENA founders",
+      type: "post",
+      status: "scheduled",
+      scheduleDate: "2026-05-01T15:00:00Z",
+      userId: "ghl-user-id",
+      media: [{ url: "https://...", type: "image/png" }]
     }
   }
 })
@@ -609,7 +612,7 @@ mcp__salesmfast-ops__ghl-payments-reader({
 | Operation | Router | Op | Required params |
 |---|---|---|---|
 | List media files | reader | `get-files` | `type` (`image` / `video` / etc.) |
-| Upload file | updater | `upload-file` | (multipart payload) |
+| Upload file | updater | `upload-file` | `filePath` (absolute path to an image, video, audio or PDF file, 25 MB at most), or `hosted: true` with `fileUrl` |
 | Delete file | updater | `delete-file` | `fileId` |
 
 ---
