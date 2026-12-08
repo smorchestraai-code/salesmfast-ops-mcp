@@ -32,13 +32,13 @@ UPSTREAM_DIR="${UPSTREAM_DIR:-$PARENT_DIR/GoHighLevel-MCP}"
 UPSTREAM_REPO="${UPSTREAM_REPO:-https://github.com/mastanley13/GoHighLevel-MCP.git}"
 
 # Pin the facade to a specific tag for reproducible installs. Override with
-# SALESMFAST_OPS_VERSION=v1.1.x or set to "main" for HEAD. v1.1.6 = current
+# SALESMFAST_OPS_VERSION=v1.1.x or set to "main" for HEAD. v1.1.7 = current
 # stable as of 2026-05-10 — closes 277 manifest-vs-upstream drift findings
 # (param-shape renames, missing requireds, broken social platform ops),
 # adds `ghl-forms-reader`, `ghl-toolkit-help.token-status` diagnostic,
 # 401 envelope enrichment, and the `audit:manifest` / `sync:required`
 # scripts that detect and fix drift after upstream version bumps.
-SALESMFAST_OPS_VERSION="${SALESMFAST_OPS_VERSION:-v1.1.6}"
+SALESMFAST_OPS_VERSION="${SALESMFAST_OPS_VERSION:-v1.1.7}"
 
 # ─── Output helpers ─────────────────────────────────────────────────────────
 GREEN="\033[0;32m"; RED="\033[0;31m"; YEL="\033[0;33m"; BLU="\033[0;34m"; NC="\033[0m"
@@ -173,6 +173,7 @@ step "6/9 Configure credentials"
 
 PIT="${GHL_API_KEY:-}"
 LOC="${GHL_LOCATION_ID:-}"
+USR="${GHL_USER_ID:-}"   # optional: social create-post needs it
 BASE="${GHL_BASE_URL:-https://services.leadconnectorhq.com}"
 CATS="${GHL_TOOL_CATEGORIES:-all}"
 DENY="${GHL_TOOL_DENY:-}"
@@ -180,7 +181,7 @@ DENY="${GHL_TOOL_DENY:-}"
 if [[ -f .env ]]; then
   log "Existing .env found — re-using (delete .env to re-prompt)"
   set -a; source .env; set +a
-  PIT="${GHL_API_KEY:-$PIT}"; LOC="${GHL_LOCATION_ID:-$LOC}"
+  PIT="${GHL_API_KEY:-$PIT}"; LOC="${GHL_LOCATION_ID:-$LOC}"; USR="${GHL_USER_ID:-$USR}"
   BASE="${GHL_BASE_URL:-$BASE}"; CATS="${GHL_TOOL_CATEGORIES:-$CATS}"; DENY="${GHL_TOOL_DENY:-$DENY}"
 fi
 
@@ -200,6 +201,7 @@ fi
 {
   printf 'GHL_API_KEY=%s\n' "$PIT"
   printf 'GHL_LOCATION_ID=%s\n' "$LOC"
+  printf 'GHL_USER_ID=%s\n' "$USR"
   printf 'GHL_BASE_URL=%s\n' "$BASE"
   printf 'GHL_TOOL_CATEGORIES=%s\n' "$CATS"
   printf 'GHL_TOOL_DENY=%s\n' "$DENY"
@@ -256,6 +258,7 @@ print_snippet() {
   "env": {
     "GHL_API_KEY": "$PIT",
     "GHL_LOCATION_ID": "$LOC",
+    "GHL_USER_ID": "$USR",
     "GHL_BASE_URL": "$BASE",
     "GHL_TOOL_CATEGORIES": "$CATS",
     "GHL_TOOL_DENY": "$DENY"
@@ -293,6 +296,7 @@ else
     --arg arg0 "$SERVER_PATH" \
     --arg pit "$PIT" \
     --arg loc "$LOC" \
+    --arg usr "$USR" \
     --arg base "$BASE" \
     --arg cats "$CATS" \
     --arg deny "$DENY" \
@@ -303,6 +307,7 @@ else
        env: {
          GHL_API_KEY:         $pit,
          GHL_LOCATION_ID:     $loc,
+         GHL_USER_ID:         $usr,
          GHL_BASE_URL:        $base,
          GHL_TOOL_CATEGORIES: $cats,
          GHL_TOOL_DENY:       $deny

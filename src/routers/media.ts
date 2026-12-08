@@ -7,6 +7,7 @@
 
 import { operations } from "../operations.js";
 import { createCategoryRouter } from "./factory.js";
+import { uploadMedia } from "./media-upload.js";
 import type { Upstream } from "../upstream.js";
 import type { RouterDef } from "./types.js";
 
@@ -48,6 +49,10 @@ export function createMediaUpdater(
     category: "media",
     ops: operations.media.updater,
     deniedOps,
-    dispatch: (op, params) => upstream.mediaTools.executeTool(op, params),
+    // v1.1.7: upload-file sends a local file's bytes. See media-upload.ts.
+    dispatch: (op, params) =>
+      op === "upload_media_file"
+        ? uploadMedia(upstream, params)
+        : upstream.mediaTools.executeTool(op, params),
   });
 }

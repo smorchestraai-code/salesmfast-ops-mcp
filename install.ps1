@@ -7,7 +7,7 @@
 # What it does (idempotent — re-running is safe):
 #   1. Pre-flight: install Node.js 20+ and Git via winget if missing
 #   2. Clone (or update) the facade repo to %USERPROFILE%\salesmfast-ops-mcp
-#   3. Pin to the requested version tag (default v1.1.6)
+#   3. Pin to the requested version tag (default v1.1.7)
 #   4. Clone (or update) upstream GoHighLevel-MCP next to it
 #   5. Build upstream
 #   6. Patch facade package.json to point at the local upstream
@@ -53,7 +53,7 @@ function Invoke-Git {
 # ─── Config ─────────────────────────────────────────────────────────────────
 $FacadeRepo  = "https://github.com/smorchestraai-code/salesmfast-ops-mcp.git"
 $UpstreamRepo = "https://github.com/mastanley13/GoHighLevel-MCP.git"
-$Version = if ($env:SALESMFAST_OPS_VERSION) { $env:SALESMFAST_OPS_VERSION } else { "v1.1.6" }
+$Version = if ($env:SALESMFAST_OPS_VERSION) { $env:SALESMFAST_OPS_VERSION } else { "v1.1.7" }
 $InstallDir = if ($env:INSTALL_DIR) { $env:INSTALL_DIR } else { Join-Path $HOME "salesmfast-ops-mcp" }
 $UpstreamDir = Join-Path (Split-Path $InstallDir -Parent) "GoHighLevel-MCP"
 
@@ -213,12 +213,15 @@ Write-Step "7/9  Configure credentials + PIT smoke-test"
 
 $keyName = "GHL_" + "API_KEY"
 $locName = "GHL_" + "LOCATION_ID"
+$usrName = "GHL_" + "USER_ID"   # optional: social create-post needs it
 $baseName = "GHL_" + "BASE_URL"
 $catsName = "GHL_" + "TOOL_CATEGORIES"
 $denyName = "GHL_" + "TOOL_DENY"
 
 $pit = (Get-Item "env:$keyName" -ErrorAction SilentlyContinue).Value
 $loc = (Get-Item "env:$locName" -ErrorAction SilentlyContinue).Value
+$usr = (Get-Item "env:$usrName" -ErrorAction SilentlyContinue).Value
+if (-not $usr) { $usr = "" }
 $base = (Get-Item "env:$baseName" -ErrorAction SilentlyContinue).Value
 if (-not $base) { $base = "https://services.leadconnectorhq.com" }
 $cats = (Get-Item "env:$catsName" -ErrorAction SilentlyContinue).Value
@@ -234,6 +237,7 @@ if (Test-Path ".env") {
       $k = $Matches[1]; $v = $Matches[2]
       if ($k -eq $keyName -and -not $pit) { $pit = $v }
       elseif ($k -eq $locName -and -not $loc) { $loc = $v }
+      elseif ($k -eq $usrName -and -not $usr) { $usr = $v }
       elseif ($k -eq $baseName -and -not (Get-Item "env:$baseName" -ErrorAction SilentlyContinue)) { $base = $v }
       elseif ($k -eq $catsName -and -not (Get-Item "env:$catsName" -ErrorAction SilentlyContinue)) { $cats = $v }
       elseif ($k -eq $denyName -and -not (Get-Item "env:$denyName" -ErrorAction SilentlyContinue)) { $deny = $v }
@@ -255,6 +259,7 @@ if (-not $loc) { Pop-Location; Fail "Location ID required." }
 $envLines = @(
   "$keyName=$pit"
   "$locName=$loc"
+  "$usrName=$usr"
   "$baseName=$base"
   "$catsName=$cats"
   "$denyName=$deny"
@@ -321,6 +326,7 @@ if ($env:SKIP_DESKTOP_MERGE) {
   $envBlock = [PSCustomObject]@{}
   $envBlock | Add-Member -MemberType NoteProperty -Name $keyName  -Value $pit
   $envBlock | Add-Member -MemberType NoteProperty -Name $locName  -Value $loc
+  $envBlock | Add-Member -MemberType NoteProperty -Name $usrName  -Value $usr
   $envBlock | Add-Member -MemberType NoteProperty -Name $baseName -Value $base
   $envBlock | Add-Member -MemberType NoteProperty -Name $catsName -Value $cats
   $envBlock | Add-Member -MemberType NoteProperty -Name $denyName -Value $deny

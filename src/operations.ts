@@ -2158,7 +2158,7 @@ export const operations: Manifest = {
       "create-post": {
         upstream: "create_social_post",
         description:
-          "Create a social media post (single or multi-platform). Required: account-and-content fields per GHL API.",
+          "Create a social media post (single or multi-platform). Required: account-and-content fields per GHL API. HighLevel also refuses a post, drafts included, with no `userId` (a user of the location): leave it out and the connector sends its GHL_USER_ID setting. Also takes `status`, `media` [{url, type}], `scheduleDate`, `followUpComment`, `tags`, `categoryId` and `linkedinPostDetails`; any other field is not sent. A LinkedIn PDF carousel is image media plus `linkedinPostDetails: {postAsPdf: true, pdfTitle}` (title 1 to 100 characters). The answer carries the post's `id`, which get-post and delete-post take.",
         params: [
           {
             name: "accountIds",
@@ -3548,7 +3548,8 @@ export const operations: Manifest = {
     updater: {
       "upload-file": {
         upstream: "upload_media_file",
-        description: "Upload a media file to the location's library.",
+        description:
+          "Upload a media file to the location's library. Local file: `filePath` (or `file`), an absolute path on the connector's machine to an image, video, audio or PDF file, 25 MB at most. Hosted file: `hosted: true` with `fileUrl`. Optional: `name`, `parentId`, and `contentType` for a local file. The answer carries `fileId` and `url`.",
         params: [],
         additionalProperties: true,
       },

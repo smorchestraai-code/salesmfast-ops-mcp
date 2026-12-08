@@ -52,7 +52,11 @@ declare module "ghl-mcp-upstream/dist/clients/ghl-api-client.js" {
     post<T = unknown>(
       url: string,
       body?: unknown,
-      config?: { params?: Record<string, unknown> },
+      config?: {
+        params?: Record<string, unknown>;
+        headers?: Record<string, string>;
+        timeout?: number;
+      },
     ): Promise<{ status: number; data: T }>;
   }
   export class GHLApiClient {

@@ -18,12 +18,12 @@ import type { Upstream } from "../upstream.js";
 
 type Body = Record<string, unknown>;
 
-function isObject(v: unknown): v is Body {
+export function isObject(v: unknown): v is Body {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 
 /** `results` when GHL nests the payload, else the body itself. */
-function payload(body: unknown): Body | undefined {
+export function payload(body: unknown): Body | undefined {
   if (!isObject(body)) return undefined;
   return isObject(body.results) ? body.results : body;
 }

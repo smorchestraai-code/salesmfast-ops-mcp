@@ -141,7 +141,7 @@ export function buildRouters(
       routers.push(createSocialReader(upstream, env.deniedOps));
     }
     if (Object.keys(operations["social-media"].updater).length > 0) {
-      routers.push(createSocialUpdater(upstream, env.deniedOps));
+      routers.push(createSocialUpdater(upstream, env.deniedOps, env.userId));
     }
   }
 

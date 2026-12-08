@@ -242,7 +242,7 @@ operation as `<router-name>.<operation>` via the `selectSchema` discriminated un
 
 | Operation | Upstream tool | Description |
 |-----------|---------------|-------------|
-| `create-post` | `create_social_post` | Create a social media post (single or multi-platform). Required: account-and-content fields per GHL API. |
+| `create-post` | `create_social_post` | Create a social media post (single or multi-platform). Required: account-and-content fields per GHL API. HighLevel also refuses a post, drafts included, with no `userId` (a user of the location): leave it out and the connector sends its GHL_USER_ID setting. Also takes `status`, `media` [{url, type}], `scheduleDate`, `followUpComment`, `tags`, `categoryId` and `linkedinPostDetails`; any other field is not sent. A LinkedIn PDF carousel is image media plus `linkedinPostDetails: {postAsPdf: true, pdfTitle}` (title 1 to 100 characters). The answer carries the post's `id`, which get-post and delete-post take. |
 | `update-post` | `update_social_post` | Update an existing social post (e.g., reschedule). |
 | `delete-post` | `delete_social_post` | Delete a single social post. |
 | `bulk-delete-posts` | `bulk_delete_social_posts` | Bulk-delete social posts by id list. |
@@ -412,7 +412,7 @@ operation as `<router-name>.<operation>` via the `selectSchema` discriminated un
 
 | Operation | Upstream tool | Description |
 |-----------|---------------|-------------|
-| `upload-file` | `upload_media_file` | Upload a media file to the location's library. |
+| `upload-file` | `upload_media_file` | Upload a media file to the location's library. Local file: `filePath` (or `file`), an absolute path on the connector's machine to an image, video, audio or PDF file, 25 MB at most. Hosted file: `hosted: true` with `fileUrl`. Optional: `name`, `parentId`, and `contentType` for a local file. The answer carries `fileId` and `url`. |
 | `delete-file` | `delete_media_file` | Delete a media file from the library. |
 
 ## custom-field-v2
