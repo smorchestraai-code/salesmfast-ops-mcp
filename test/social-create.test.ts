@@ -13,6 +13,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { parseEnv } from "../src/env.js";
 import { createSocialUpdater } from "../src/routers/social.js";
 import type { Upstream } from "../src/upstream.js";
 
@@ -42,7 +43,7 @@ interface Sent {
  * (it keeps ten fields and reads `data.post`), so these tests fail on 1.1.6
  * for the reason a caller saw, not on a missing stub.
  */
-function stub(answer: unknown) {
+function stub(answer: unknown, defaultUserId = "USER1") {
   const sent: Sent[] = [];
   const tool: string[] = [];
   const record = (
@@ -85,7 +86,7 @@ function stub(answer: unknown) {
   };
   const upstream = { client, socialMediaTools } as unknown as Upstream;
   const call = async (operation: string, params: Record<string, unknown>) => {
-    const out = await createSocialUpdater(upstream, []).handler({
+    const out = await createSocialUpdater(upstream, [], defaultUserId).handler({
       selectSchema: { operation, params },
     });
     return JSON.parse(out.content[0]!.text) as Record<string, unknown>;
@@ -172,4 +173,36 @@ test("the other social writes still go through SocialMediaTools", async () => {
   const { tool, call } = stub(CREATED);
   await call("delete-post", { postId: "POST1" });
   assert.deepEqual(tool, ["delete_social_post"]);
+});
+
+for (const given of [undefined, null, ""]) {
+  test(`create-post with userId ${JSON.stringify(given)} sends the connector's own user`, async () => {
+    const { sent, call } = stub(CREATED);
+    await call("create-post", { ...PARAMS, userId: given });
+    assert.equal(sent[0]!.body.userId, "USER1");
+  });
+}
+
+test("a carousel gets the connector's own user too", async () => {
+  const { sent, call } = stub(CREATED);
+  await call("create-post", { ...PARAMS, linkedinPostDetails: CAROUSEL });
+  assert.equal(sent[0]!.body.userId, "USER1");
+});
+
+test("a userId in the call wins over the setting", async () => {
+  const { sent, call } = stub(CREATED);
+  await call("create-post", { ...PARAMS, userId: "USER2" });
+  assert.equal(sent[0]!.body.userId, "USER2");
+});
+
+test("with no userId anywhere, create-post names the setting and sends nothing", async () => {
+  const { sent, call } = stub(CREATED, "");
+  await assert.rejects(call("create-post", PARAMS), /GHL_USER_ID/);
+  assert.equal(sent.length, 0);
+});
+
+test("GHL_USER_ID is optional and trimmed", () => {
+  const base = { GHL_API_KEY: "k", GHL_LOCATION_ID: "LOC" };
+  assert.equal(parseEnv(base).userId, "");
+  assert.equal(parseEnv({ ...base, GHL_USER_ID: " USER1 " }).userId, "USER1");
 });

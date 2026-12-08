@@ -48,6 +48,7 @@ The upstream is pinned via `file:` link to `../GoHighLevel-MCP`. `install.sh` cl
 |------|----------|---------|-------------|
 | `GHL_API_KEY` | yes | — | GoHighLevel Personal Integration Token (PIT). Dev value in BRD section 10.2. |
 | `GHL_LOCATION_ID` | yes | — | GHL location id (e.g., `UNw9DraGO3eyEa5l4lkJ`). |
+| `GHL_USER_ID` | for social posts | none | A user of the location. `create-post` sends it when the call has no `userId`; HighLevel refuses a social post, drafts included, without one. |
 | `GHL_BASE_URL` | no | `https://services.leadconnectorhq.com` | GHL REST root. |
 | `GHL_TOOL_CATEGORIES` | no | `all` | Comma-list of categories to register (`calendars`, `contacts`, ...). `all` registers all 18 categories. See [`CLIENT-GUIDE.md`](./CLIENT-GUIDE.md) for the full list. |
 | `GHL_TOOL_DENY` | no | `` | Comma-list of operation names to strip from the manifest. |

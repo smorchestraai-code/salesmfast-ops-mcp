@@ -427,7 +427,7 @@ mcp__salesmfast-ops__ghl-conversations-updater({
 | Get LinkedIn accounts | reader | `get-linkedin-accounts` | `accountId` |
 | Get Google Business locations | reader | `get-google-locations` | `accountId` |
 | Get Twitter/TikTok profile | reader | `get-twitter-profile` / `get-tiktok-profile` | `accountId` |
-| Create a post | updater | `create-post` | `accountIds`, `summary`, `type` |
+| Create a post | updater | `create-post` | `accountIds`, `summary`, `type` (and `userId`, unless `GHL_USER_ID` is set) |
 | Update / delete post | updater | `update-post` / `delete-post` | `postId` |
 | Bulk-delete posts | updater | `bulk-delete-posts` | (postIds[]) |
 | Disconnect account | updater | `delete-account` | `accountId` |

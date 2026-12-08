@@ -75,6 +75,7 @@ export function createSocialReader(
 export function createSocialUpdater(
   upstream: Upstream,
   deniedOps: readonly string[],
+  defaultUserId: string,
 ): RouterDef {
   return createCategoryRouter({
     name: "ghl-social-updater",
@@ -86,7 +87,7 @@ export function createSocialUpdater(
     // linkedinPostDetails and loses the new post's id. See social-create.ts.
     dispatch: (op, params) =>
       op === "create_social_post"
-        ? createSocialPost(upstream, params)
+        ? createSocialPost(upstream, params, defaultUserId)
         : upstream.socialMediaTools.executeTool(op, params),
   });
 }

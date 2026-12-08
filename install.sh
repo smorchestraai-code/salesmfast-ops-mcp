@@ -173,6 +173,7 @@ step "6/9 Configure credentials"
 
 PIT="${GHL_API_KEY:-}"
 LOC="${GHL_LOCATION_ID:-}"
+USR="${GHL_USER_ID:-}"   # optional: social create-post needs it
 BASE="${GHL_BASE_URL:-https://services.leadconnectorhq.com}"
 CATS="${GHL_TOOL_CATEGORIES:-all}"
 DENY="${GHL_TOOL_DENY:-}"
@@ -180,7 +181,7 @@ DENY="${GHL_TOOL_DENY:-}"
 if [[ -f .env ]]; then
   log "Existing .env found — re-using (delete .env to re-prompt)"
   set -a; source .env; set +a
-  PIT="${GHL_API_KEY:-$PIT}"; LOC="${GHL_LOCATION_ID:-$LOC}"
+  PIT="${GHL_API_KEY:-$PIT}"; LOC="${GHL_LOCATION_ID:-$LOC}"; USR="${GHL_USER_ID:-$USR}"
   BASE="${GHL_BASE_URL:-$BASE}"; CATS="${GHL_TOOL_CATEGORIES:-$CATS}"; DENY="${GHL_TOOL_DENY:-$DENY}"
 fi
 
@@ -200,6 +201,7 @@ fi
 {
   printf 'GHL_API_KEY=%s\n' "$PIT"
   printf 'GHL_LOCATION_ID=%s\n' "$LOC"
+  printf 'GHL_USER_ID=%s\n' "$USR"
   printf 'GHL_BASE_URL=%s\n' "$BASE"
   printf 'GHL_TOOL_CATEGORIES=%s\n' "$CATS"
   printf 'GHL_TOOL_DENY=%s\n' "$DENY"
@@ -256,6 +258,7 @@ print_snippet() {
   "env": {
     "GHL_API_KEY": "$PIT",
     "GHL_LOCATION_ID": "$LOC",
+    "GHL_USER_ID": "$USR",
     "GHL_BASE_URL": "$BASE",
     "GHL_TOOL_CATEGORIES": "$CATS",
     "GHL_TOOL_DENY": "$DENY"
@@ -293,6 +296,7 @@ else
     --arg arg0 "$SERVER_PATH" \
     --arg pit "$PIT" \
     --arg loc "$LOC" \
+    --arg usr "$USR" \
     --arg base "$BASE" \
     --arg cats "$CATS" \
     --arg deny "$DENY" \
@@ -303,6 +307,7 @@ else
        env: {
          GHL_API_KEY:         $pit,
          GHL_LOCATION_ID:     $loc,
+         GHL_USER_ID:         $usr,
          GHL_BASE_URL:        $base,
          GHL_TOOL_CATEGORIES: $cats,
          GHL_TOOL_DENY:       $deny

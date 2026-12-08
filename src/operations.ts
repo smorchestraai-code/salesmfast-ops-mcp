@@ -2158,7 +2158,7 @@ export const operations: Manifest = {
       "create-post": {
         upstream: "create_social_post",
         description:
-          "Create a social media post (single or multi-platform). Required: account-and-content fields per GHL API. HighLevel also refuses a post, drafts included, with no `userId` (a user of the location). Also takes `status`, `media` [{url, type}], `scheduleDate`, `followUpComment`, `tags`, `categoryId` and `linkedinPostDetails`; any other field is not sent. A LinkedIn PDF carousel is image media plus `linkedinPostDetails: {postAsPdf: true, pdfTitle}` (title 1 to 100 characters). The answer carries the post's `id`, which get-post and delete-post take.",
+          "Create a social media post (single or multi-platform). Required: account-and-content fields per GHL API. HighLevel also refuses a post, drafts included, with no `userId` (a user of the location): leave it out and the connector sends its GHL_USER_ID setting. Also takes `status`, `media` [{url, type}], `scheduleDate`, `followUpComment`, `tags`, `categoryId` and `linkedinPostDetails`; any other field is not sent. A LinkedIn PDF carousel is image media plus `linkedinPostDetails: {postAsPdf: true, pdfTitle}` (title 1 to 100 characters). The answer carries the post's `id`, which get-post and delete-post take.",
         params: [
           {
             name: "accountIds",

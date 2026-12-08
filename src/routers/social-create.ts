@@ -7,6 +7,10 @@
  *   2. it reads `data.post`, but the API answers `{ results: { post } }`, so
  *      a created post came back as success with no id to withdraw it by.
  *
+ * `userId`: HighLevel answers 422 to a post with none, drafts included (live,
+ * 8 Dec 2026). A call without one gets GHL_USER_ID; with neither, nothing is
+ * sent. A userId in the call always wins.
+ *
  * API version: `linkedinPostDetails` is only in HighLevel's v3 spec
  * (apps/v3/social-planner-v3.json), so a call that carries it sends
  * `Version: v3`. Every other post keeps the client's 2021-07-28.
@@ -54,10 +58,20 @@ function checkLinkedinDetails(details: unknown): void {
 export async function createSocialPost(
   upstream: Upstream,
   params: Record<string, unknown>,
+  defaultUserId: string,
 ): Promise<unknown> {
   const body: Record<string, unknown> = {};
   for (const k of POST_FIELDS) {
     if (params[k] !== undefined) body[k] = params[k];
+  }
+  if (body.userId === undefined || body.userId === null || body.userId === "") {
+    if (!defaultUserId) {
+      throw invalidParams(
+        "create-post needs a userId: HighLevel refuses a post without one. " +
+          "Set GHL_USER_ID in the connector's settings, or pass userId. Nothing was sent.",
+      );
+    }
+    body.userId = defaultUserId;
   }
   const carriesV3 = body.linkedinPostDetails !== undefined;
   if (carriesV3) checkLinkedinDetails(body.linkedinPostDetails);

@@ -8,6 +8,8 @@
 export interface ParsedEnv {
   readonly apiKey: string;
   readonly locationId: string;
+  /** GHL_USER_ID, optional: the user create-post names when the call has none. */
+  readonly userId: string;
   readonly baseUrl: string;
   readonly categories: "all" | readonly string[];
   readonly deniedOps: readonly string[];
@@ -26,6 +28,7 @@ export function parseEnv(env: NodeJS.ProcessEnv): ParsedEnv {
       "GHL_LOCATION_ID is required. Copy .env.example to .env and fill in values from BRD section 10.2.",
     );
   }
+  const userId = (env["GHL_USER_ID"] ?? "").trim();
   const baseUrl =
     (env["GHL_BASE_URL"] ?? "").trim() ||
     "https://services.leadconnectorhq.com";
@@ -44,5 +47,5 @@ export function parseEnv(env: NodeJS.ProcessEnv): ParsedEnv {
         .map((s) => s.trim())
         .filter(Boolean)
     : [];
-  return { apiKey, locationId, baseUrl, categories, deniedOps };
+  return { apiKey, locationId, userId, baseUrl, categories, deniedOps };
 }
